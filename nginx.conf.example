@@ -1,0 +1,36 @@
+# =========================================================
+# 在宝塔面板 → 网站 → 设置 → 反向代理（或 配置文件）粘贴下方 location。
+# 假设公网域名为 nav.example.com，容器监听 127.0.0.1:8088
+# =========================================================
+
+server {
+    listen 80;
+    listen 443 ssl http2;
+    server_name nav.example.com;
+
+    # SSL 证书由宝塔申请/续期，下面两行替换为实际路径
+    # ssl_certificate     /www/server/panel/vhost/cert/nav.example.com/fullchain.pem;
+    # ssl_certificate_key /www/server/panel/vhost/cert/nav.example.com/privkey.pem;
+
+    # HTML 动画可能比较大
+    client_max_body_size 50m;
+
+    # 把 / 全部转发到本机的 408-nav 容器
+    location / {
+        proxy_pass         http://127.0.0.1:8088;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    # 可选：限制 /api/scan 仅本机或自己 IP 调用
+    # location = /api/scan {
+    #     allow 127.0.0.1;
+    #     allow 你的家庭出口IP;
+    #     deny  all;
+    #     proxy_pass http://127.0.0.1:8088;
+    # }
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ page_title }} · {{ site_title }}</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: {
+      fontFamily: { sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'] },
+      boxShadow: { card: '0 1px 2px rgba(0,0,0,.04), 0 8px 24px -10px rgba(0,0,0,.10)' },
+      animation: { 'fade-up': 'fadeUp .35s ease-out both' },
+      keyframes: { fadeUp: { '0%':{opacity:0,transform:'translateY(8px)'}, '100%':{opacity:1,transform:'translateY(0)'} } },
+    }}
+  };
+  (function () {
+    var saved = localStorage.getItem('theme');
+    var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.classList.add('dark');
+  })();
+</script>
+<style>
+  :root { --a: {{ accent.c1 }}; --a2: {{ accent.c2 }}; --a-rgb: {{ accent.rgb }}; }
+  html, body { font-feature-settings: "cv02","cv11","ss01"; }
+
+  .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgb(var(--a-rgb) / .18) 1px, transparent 0); background-size: 24px 24px; }
+  .header-wash { background: linear-gradient(to bottom right, rgb(var(--a-rgb) / .12), transparent 55%, rgb(var(--a-rgb) / .07)); }
+  .dark .header-wash { background: linear-gradient(to bottom right, rgb(var(--a-rgb) / .22), transparent 55%, rgb(var(--a-rgb) / .12)); }
+
+  .brand-grad { background-image: linear-gradient(to right, var(--a), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .badge-grad { background: linear-gradient(135deg, var(--a), var(--a2)); }
+
+  .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+  .card-hover:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -10px rgb(var(--a-rgb) / .35); border-color: rgb(var(--a-rgb) / .4); }
+  .card:hover .card-title, .card:hover .card-arrow { color: var(--a); }
+  .card-arrow { transition: color .2s ease, transform .2s ease; }
+  .card:hover .card-arrow { transform: translate(2px, -2px); }
+
+  .cat-badge { background: rgb(var(--a-rgb) / .12); color: var(--a); border: 1px solid rgb(var(--a-rgb) / .25); }
+  .dark .cat-badge { background: rgb(var(--a-rgb) / .20); }
+
+  .search-input:focus { outline: none; border-color: var(--a); box-shadow: 0 0 0 3px rgb(var(--a-rgb) / .35); }
+
+  .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .back-link:hover { color: var(--a); }
+  .wall-link { transition: color .2s ease; }
+  .wall-link:hover { color: var(--a); }
+
+  .nav-btn { transition: all .2s ease; }
+  .nav-btn:hover { border-color: rgb(var(--a-rgb) / .5); color: var(--a); }
+  .nav-btn.active { background: var(--a); color: #fff; border-color: transparent; }
+
+  .cat-pill { background: #fff; color: #475569; border: 1px solid rgb(226 232 240); transition: all .2s ease; }
+  .cat-pill:hover { border-color: rgb(var(--a-rgb) / .6); color: var(--a); }
+  .cat-pill.active { background: linear-gradient(135deg, var(--a), var(--a2)); color:#fff; border-color: transparent; }
+  .dark .cat-pill { background: rgb(15 23 42); color: rgb(203 213 225); border-color: rgb(30 41 59); }
+  .dark .cat-pill.active { color:#fff; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased">
+
+<!-- ============ Header ============ -->
+<header class="relative overflow-hidden border-b border-slate-200/70 dark:border-slate-800">
+  <div class="absolute inset-0 grid-bg opacity-50"></div>
+  <div class="absolute inset-0 header-wash"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 py-10">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <a href="/" class="back-link inline-flex items-center gap-1.5 mb-3 text-sm text-slate-500 dark:text-slate-400 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          返回导航
+        </a>
+        <div class="inline-flex items-center gap-2 mb-3 ml-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/60 backdrop-blur border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          {{ total }} 个动画 · 每 {{ scan_interval }}s 自动同步
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight brand-grad">
+          {{ page_title }}
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/s/all" class="nav-btn px-3 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 grid place-items-center text-sm {% if subject_key == 'all' %}active{% endif %}">全部</a>
+        <a href="/s/other" class="nav-btn px-3 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 grid place-items-center text-sm {% if subject_key == 'other' %}active{% endif %}">其他</a>
+        <button id="refresh-btn" title="立即扫描 NAS"
+          class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 grid place-items-center transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button id="theme-toggle" title="切换主题"
+          class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 grid place-items-center transition">
+          <svg class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search + category filter -->
+    <div class="mt-6 flex flex-col md:flex-row gap-3">
+      <div class="relative flex-1">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="搜索标题 / 标签 / 类别 / 摘要…"
+               class="search-input w-full pl-9 pr-3 py-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 transition">
+      </div>
+      <div id="filters" class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 no-scrollbar">
+        <button data-cat="__all__" class="cat-pill active px-3 py-1.5 rounded-full text-sm">全部 <span class="opacity-70">· {{ total }}</span></button>
+        {% for cat, items in groups %}
+        <button data-cat="{{ cat }}" class="cat-pill px-3 py-1.5 rounded-full text-sm">
+          {{ cat }} <span class="opacity-70">· {{ items|length }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Main ============ -->
+<main class="max-w-7xl mx-auto px-6 py-10 space-y-12">
+{% for cat, items in groups %}
+  <section data-section="{{ cat }}" class="space-y-4 animate-fade-up">
+    <div class="flex items-center gap-3">
+      <span class="inline-block w-1 h-6 rounded-full badge-grad"></span>
+      <h2 class="text-lg font-semibold tracking-tight">{{ cat }}</h2>
+      <span class="text-sm text-slate-400">{{ items|length }} 个</span>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for it in items %}
+      <a href="{{ it.view_url }}" target="_blank" rel="noopener"
+         class="card group card-hover relative block p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-card"
+         data-search="{{ (it.title_display ~ ' ' ~ it.category_display ~ ' ' ~ it.tags|join(' ') ~ ' ' ~ (it.summary or '') ~ ' ' ~ it.folder)|lower }}">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="card-title font-semibold leading-snug text-slate-900 dark:text-white transition-colors">
+            {{ it.title_display }}
+          </h3>
+          <svg class="card-arrow w-4 h-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </div>
+        {% if it.summary %}
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400 line-clamp-3">{{ it.summary }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap items-center gap-1.5">
+          <span class="cat-badge px-2 py-0.5 text-[11px] rounded-full">{{ it.category_display }}</span>
+          {% for tag in it.tags %}
+          <span class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <div class="text-center py-24 text-slate-400">
+    <div class="text-6xl mb-4 opacity-30">∅</div>
+    <p class="text-lg">这个科目下还没有动画。</p>
+    <p class="text-sm mt-2"><a href="/" class="back-link text-slate-500">返回导航</a> 或点右上角刷新立即扫描。</p>
+  </div>
+{% endfor %}
+</main>
+
+<footer class="max-w-7xl mx-auto px-6 py-10 text-center">
+  <a href="/wall" class="wall-link inline-block text-base md:text-lg font-medium text-slate-600 dark:text-slate-300 transition">
+    有不懂的流程/架构？还有需要的动画？<span class="brand-grad font-semibold">戳此处留言 →</span>
+  </a>
+  <p class="mt-5 text-xs text-slate-400">408 Nav · 自动同步 NAS 上的 HTML 可视化动画</p>
+</footer>
+
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm shadow-lg opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+<script>
+  document.getElementById('theme-toggle').onclick = () => {
+    const root = document.documentElement;
+    root.classList.toggle('dark');
+    localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+  };
+
+  const toastEl = document.getElementById('toast');
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.style.opacity = '0', 2200);
+  }
+
+  document.getElementById('refresh-btn').onclick = async (e) => {
+    const btn = e.currentTarget;
+    btn.classList.add('opacity-60', 'pointer-events-none');
+    btn.querySelector('svg').classList.add('animate-spin');
+    try {
+      const r = await fetch('/api/scan', { method: 'POST' });
+      const j = await r.json();
+      if (j.skipped) {
+        toast('S3 未配置，跳过扫描');
+      } else {
+        toast(`扫描完成：+${j.added} ~${j.updated} -${j.removed}`);
+        if (j.added || j.updated || j.removed) setTimeout(() => location.reload(), 800);
+      }
+    } catch {
+      toast('扫描失败，请查看后端日志');
+    } finally {
+      btn.classList.remove('opacity-60', 'pointer-events-none');
+      btn.querySelector('svg').classList.remove('animate-spin');
+    }
+  };
+
+  const search = document.getElementById('search');
+  const pills = document.querySelectorAll('.cat-pill');
+  let activeCat = '__all__';
+
+  function apply() {
+    const q = search.value.trim().toLowerCase();
+    document.querySelectorAll('section[data-section]').forEach(sec => {
+      const cat = sec.dataset.section;
+      let visible = 0;
+      sec.querySelectorAll('.card').forEach(card => {
+        const txt = card.dataset.search || '';
+        const matchQ = !q || txt.includes(q);
+        const matchCat = activeCat === '__all__' || activeCat === cat;
+        const ok = matchQ && matchCat;
+        card.style.display = ok ? '' : 'none';
+        if (ok) visible++;
+      });
+      sec.style.display = visible ? '' : 'none';
+    });
+  }
+  search.addEventListener('input', apply);
+  pills.forEach(p => p.addEventListener('click', () => {
+    activeCat = p.dataset.cat;
+    pills.forEach(x => x.classList.toggle('active', x === p));
+    apply();
+  }));
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
+</script>
+</body>
+</html>

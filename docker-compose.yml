@@ -1,0 +1,17 @@
+services:
+  nav:
+    build: .
+    image: nav-408:latest
+    container_name: nav-408
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # 仅暴露到本机 127.0.0.1，外网由宿主机 Nginx 反代
+      - "127.0.0.1:8088:8000"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

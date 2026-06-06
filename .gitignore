@@ -1,0 +1,50 @@
+# ============ 机密 / 配置（绝不上传）============
+# 含真实 S3 密钥、DeepSeek Key、管理密码
+.env
+.env.*
+!.env.example
+
+# ============ 运行时数据（持久化卷）============
+# SQLite 数据库 + 下载的动画 HTML，运行时自动生成
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# ============ IDE / 编辑器 ============
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ============ 操作系统 ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ 日志 / 临时 ============
+*.log
+*.tmp
+*.bak
