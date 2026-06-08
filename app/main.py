@@ -17,7 +17,7 @@ from .db import Database
 from .s3_watcher import S3Watcher
 from .taxonomy import (
     ALL_KEY, HOME_ACCENT, OTHER_KEY, SUBJECTS, SUBJECT_BY_KEY,
-    accent_for, subject_of,
+    accent_for, subject_from_path,
 )
 from .wall import MESSAGE_KINDS, WallStore
 
@@ -103,6 +103,15 @@ app = FastAPI(title="408 Nav", lifespan=lifespan)
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
 
+def _rel_key(key: str) -> str:
+    """去掉 S3_PREFIX，得到 <科目>/<章节>/<文件> 形式的相对路径。"""
+    prefix = (settings.s3_prefix or "").strip("/")
+    k = (key or "").strip("/")
+    if prefix and (k == prefix or k.startswith(prefix + "/")):
+        k = k[len(prefix):].strip("/")
+    return k
+
+
 def _enrich(row) -> dict:
     item = dict(row)
     try:
@@ -110,8 +119,13 @@ def _enrich(row) -> dict:
     except Exception:
         item["tags"] = []
     item["title_display"] = item.get("title") or Path(item["key"]).stem
-    item["category_display"] = item.get("category") or item.get("folder") or "其他"
-    item["subject_key"] = subject_of(item["category_display"])
+    # 目录即事实源：学科按顶层文件夹路由，章节用所在文件夹分组；
+    # 大模型给的 category 不参与路由，只并入 tags 作参考。
+    ai_category = (item.get("category") or "").strip()
+    if ai_category and ai_category not in item["tags"]:
+        item["tags"] = [ai_category, *item["tags"]]
+    item["category_display"] = item.get("folder") or "其他"
+    item["subject_key"] = subject_from_path(_rel_key(item.get("key", "")))
     item["view_url"] = "/view/" + quote(item["key"], safe="")
     return item
 
@@ -139,7 +153,8 @@ def index(request: Request):
 
     subjects = []
     for s in SUBJECTS:
-        present = [c for c in s["categories"] if c in cats_seen.get(s["key"], set())]
+        # 展示该科目下实际存在的章节文件夹（你的目录），而非固定大纲
+        present = sorted(cats_seen.get(s["key"], set()))
         subjects.append({**s, "count": counts.get(s["key"], 0), "cats_present": present})
 
     return templates.TemplateResponse(

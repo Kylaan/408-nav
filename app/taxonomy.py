@@ -95,7 +95,34 @@ _CATEGORY_TO_SUBJECT = {
     cat: s["key"] for s in SUBJECTS for cat in s["categories"]
 }
 
+# 路径/文件夹里出现这些词即可判定学科——当 category 没命中映射时的兜底。
+# 例如「计算机系统概述」同时是计组与 OS 的第一章章名，靠所在文件夹（操作系统/…）区分。
+# 先匹配更具体的复合词，避免「网络」误伤等情况。
+_SUBJECT_PATH_HINTS = [
+    ("co", ("计算机组成", "组成原理", "计组")),
+    ("net", ("计算机网络", "计网")),
+    ("os", ("操作系统",)),
+    ("ds", ("数据结构",)),
+]
 
-def subject_of(category: str) -> str:
-    """把细类别归到学科 key；不在四科映射内的一律归 'other'。"""
-    return _CATEGORY_TO_SUBJECT.get((category or "").strip(), OTHER_KEY)
+
+def subject_from_path(rel_path: str) -> str:
+    """按相对路径的顶层文件夹判定学科——目录即事实源。
+
+    你的库结构是 <科目>/<章节>/<文件>，顶层文件夹（如「操作系统」）直接决定归属；
+    大模型给出的 category 不参与路由，只作 tag 参考。判不出才归 'other'。
+    """
+    parts = [p for p in (rel_path or "").replace("\\", "/").split("/") if p]
+    top = parts[0] if parts else ""
+    for subject_key, hints in _SUBJECT_PATH_HINTS:
+        if any(h in top for h in hints):
+            return subject_key
+    return OTHER_KEY
+
+
+def subject_of(category: str, path: str = "") -> str:
+    """兼容旧用法：先按 category 命中映射，再回退到路径顶层文件夹。"""
+    key = _CATEGORY_TO_SUBJECT.get((category or "").strip())
+    if key:
+        return key
+    return subject_from_path(path)

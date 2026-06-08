@@ -97,9 +97,11 @@
             {% if s.count %}{{ s.count }} 个动画{% else %}暂无动画{% endif %}
           </p>
           <div class="mt-4 flex flex-wrap gap-1.5">
-            {% for c in s.categories %}
-            <span class="px-2 py-0.5 text-[11px] rounded-full border
-              {% if c in s.cats_present %}bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-100 dark:border-indigo-900{% else %}text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800{% endif %}">{{ c }}</span>
+            {% for c in s.cats_present %}
+            <span class="px-2 py-0.5 text-[11px] rounded-full border"
+              style="background: rgb({{ s.rgb }} / .12); border-color: rgb({{ s.rgb }} / .3); color: {{ s.c1 }};">{{ c }}</span>
+            {% else %}
+            <span class="px-2 py-0.5 text-[11px] rounded-full border text-slate-400 dark:text-slate-600 border-slate-200 dark:border-slate-800">暂无章节</span>
             {% endfor %}
           </div>
         </div>
